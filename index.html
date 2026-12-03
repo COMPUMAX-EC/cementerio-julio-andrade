@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cementerio Parroquial de Julio Andrade</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://images.unsplash.com">
+<style>
+:root{
+  --verde:#24453a; --verde2:#2f5c4d; --crema:#f6f3ec; --papel:#fffdf8; --tinta:#1f2523;
+  --gris:#6b716e; --linea:#ddd6c8; --oro:#a8843f; --rojo:#9b3b32; --azul:#3c5a7a;
+  --ok:#3f7d5c; --res:#c49a3a; --mant:#8a8f8c;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--crema);line-height:1.5}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color:var(--verde);margin:0 0 .5em}
+a{color:var(--verde2)}
+header.top{background:var(--verde);color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.brand svg{flex:none}
+.brand b{font-family:Georgia,serif;font-weight:normal;font-size:1.15rem;display:block}
+.brand small{opacity:.75;font-size:.8rem}
+nav a{color:#e9efe9;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:.92rem}
+nav a.on,nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+.demo{background:#f1e6c8;color:#5a4612;font-size:.82rem;text-align:center;padding:6px 12px}
+main{padding:28px 0 60px;min-height:60vh}
+.hero{background:linear-gradient(rgba(36,69,58,.86),rgba(36,69,58,.92)),repeating-linear-gradient(45deg,#2f5c4d 0 14px,#2a5346 14px 28px);color:#fff;border-radius:14px;padding:44px 36px;margin-bottom:28px}
+.hero h1{color:#fff;font-size:2rem}
+.hero p{max-width:620px;opacity:.92}
+.search{display:flex;gap:8px;margin-top:18px;max-width:560px}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:8px;background:#fff;width:100%}
+textarea{min-height:80px}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--oro);color:#fff;text-decoration:none;display:inline-block;white-space:nowrap}
+.btn.sec{background:#fff;color:var(--verde);border:1px solid var(--linea)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:20px}
+.card h3{font-size:1.15rem}
+.muted{color:var(--gris);font-size:.9rem}
+.kpi b{display:block;font-size:1.9rem;font-family:Georgia,serif;color:var(--verde)}
+.kpi span{color:var(--gris);font-size:.88rem}
+table{width:100%;border-collapse:collapse;background:var(--papel)}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linea);font-size:.92rem;vertical-align:top}
+th{color:var(--gris);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+tr.click{cursor:pointer} tr.click:hover{background:#f3efe4}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;color:#fff}
+.p-ocupado{background:var(--azul)} .p-disponible{background:var(--ok)} .p-reservado{background:var(--res)} .p-mantenimiento{background:var(--mant)}
+.p-pendiente{background:var(--res)} .p-aprobada{background:var(--ok)} .p-rechazada{background:var(--rojo)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:#fff;color:var(--verde);border:1px solid var(--linea)}
+.tabs button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+.nichos{display:grid;grid-template-columns:28px repeat(10,1fr);gap:5px;align-items:center}
+.nicho{aspect-ratio:1.5;border-radius:5px;border:0;padding:0;font-size:.72rem;color:#fff;display:flex;align-items:center;justify-content:center}
+.nicho.ocupado{background:var(--azul)} .nicho.disponible{background:var(--ok)} .nicho.reservado{background:var(--res)} .nicho.mantenimiento{background:var(--mant)}
+.nicho.hl{outline:3px solid var(--rojo);outline-offset:2px}
+.rowlbl{font-size:.75rem;color:var(--gris);text-align:center}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0;font-size:.85rem}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.memorial{display:grid;grid-template-columns:1fr 240px;gap:24px}
+.lapida{background:linear-gradient(#fbf9f3,#f1ede2);border:1px solid var(--linea);border-radius:14px;padding:32px;text-align:center}
+.lapida h1{font-size:2rem;margin:.2em 0}
+.lapida .fechas{font-size:1.1rem;color:var(--gris);font-family:Georgia,serif}
+.lapida blockquote{font-family:Georgia,serif;font-style:italic;margin:20px auto 0;max-width:520px;color:#3c4440}
+.qr{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:16px;text-align:center}
+.qr svg{width:100%;height:auto}
+.condolencia{border-left:3px solid var(--oro);padding:6px 12px;margin:10px 0;background:#fff}
+.form{display:grid;gap:12px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:.85rem;color:var(--gris);display:block;margin-bottom:3px}
+.aviso{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--oro);padding:12px 16px;border-radius:8px;margin:12px 0}
+.flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+footer{background:#1c3830;color:#cfd9d3;font-size:.88rem;padding:28px 0}
+footer b{color:#fff}
+details{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;color:var(--verde)}
+.hide{display:none}
+.cargando{color:var(--gris);padding:30px 0}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav i{font-style:normal}
+footer a{color:#e8d9b0}
+footer small{opacity:.7}
+/* ---------- Celulares ---------- */
+@media (max-width:760px){
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .wrap{padding:0 14px}
+  .top .wrap{padding:12px 14px;justify-content:center}
+  .brand svg{width:30px;height:30px}
+  .brand b{font-size:1.02rem}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--linea);box-shadow:0 -4px 16px rgba(0,0,0,.06);
+      display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav a{color:var(--gris);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;padding:6px 2px;border-radius:10px}
+  nav a.on,nav a:hover{background:#eef3ef;color:var(--verde)}
+  nav svg{display:block}
+  nav i,nav .solo-pc{display:none}
+  main{padding:18px 0 32px}
+  h1{font-size:1.55rem}
+  .hero{padding:26px 18px;border-radius:12px;margin-bottom:18px}
+  .hero h1{font-size:1.45rem}
+  .hero p{font-size:.95rem}
+  .search{flex-direction:column}
+  .search button{width:100%;padding:13px}
+  input,select,textarea{font-size:16px;padding:12px}
+  button,.btn{padding:12px 16px}
+  .btn.sm{padding:8px 12px}
+  .g3{grid-template-columns:1fr;gap:10px}
+  .g4{grid-template-columns:1fr 1fr;gap:10px}
+  .g3>a.card h3{margin:0 0 2px}
+  .g3>a.card p{margin:0}
+  .card{padding:16px}
+  .kpi b{font-size:1.5rem}
+  /* filtros del buscador apilados */
+  .grid[style*="2fr 1fr 1fr"]{grid-template-columns:1fr 110px!important}
+  #q{grid-column:1/-1}
+  /* resultados como tarjetas */
+  #res table,#res tbody,#res tr,#res td{display:block;width:100%}
+  #res thead{display:none}
+  #res table{background:none}
+  #res tr{background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  #res td{border:0;padding:2px 0}
+  #res td:first-child{font-family:Georgia,serif;font-size:1.1rem;color:var(--verde)}
+  #res td:nth-child(2),#res td:nth-child(3){color:var(--gris);font-size:.9rem}
+  #res td:last-child a{display:inline-block;margin-top:6px}
+  /* otras tablas: desplazamiento horizontal */
+  main table:not(#res table){display:block;overflow-x:auto;white-space:nowrap}
+  /* mapa: celdas grandes y desplazables */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .tabs button{flex:none}
+  .card:has(.nichos){overflow-x:auto;padding:12px}
+  .nichos{grid-template-columns:30px repeat(10,46px);gap:4px;width:max-content}
+  .nicho{font-size:.68rem;aspect-ratio:1.25}
+  .leyenda{gap:10px;font-size:.8rem}
+  /* memorial */
+  .memorial{grid-template-columns:1fr;gap:16px}
+  .memorial{display:flex;flex-direction:column}
+  .memorial>div{display:contents}
+  .memorial>div>*{order:3}
+  .memorial .lapida{order:1}
+  .memorial aside{order:2;display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start}
+  .memorial h2{margin-top:8px!important}
+  .memorial aside .card{margin-top:0!important}
+  .qr{padding:10px}
+  .lapida{padding:24px 16px}
+  .lapida h1{font-size:1.5rem}
+  .form .two{grid-template-columns:1fr}
+  details{padding:12px 14px}
+  footer{padding:22px 0 18px}
+  footer .grid{grid-template-columns:1fr}
+}
+@media print{header,nav,footer,.demo,.noprint{display:none!important}body{background:#fff;padding:0}}
+</style>
+<link rel="stylesheet" href="fondos.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/inicio">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 36V16a12 12 0 0 1 24 0v20z" fill="none" stroke="#fff" stroke-width="2"/><path d="M20 10v14M14 16h12" stroke="#d9c38e" stroke-width="2.4"/><path d="M4 36h32" stroke="#fff" stroke-width="2"/></svg>
+      <span><b>Cementerio Parroquial de Julio Andrade</b><small>Julio Andrade · Tulcán · Carchi</small></span>
+    </a>
+    <nav id="nav">
+      <a href="#/inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
+      <a href="#/buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg><span>Buscar<i> difunto</i></span></a>
+      <a href="#/mapa"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mapa</span></a>
+      <a href="#/tramites"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>Trámites</span></a>
+      <a href="#/estado"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Estado<i> de trámite</i></span></a>
+      <a href="#/tarifas" class="solo-pc"><span>Tarifas</span></a>
+      <a href="#/admin" class="solo-pc"><span>Administración</span></a>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<footer>
+  <div class="wrap grid g3">
+    <div><b>Cementerio Parroquial de Julio Andrade</b><br><a href="#/tarifas">Tarifas y reglamento</a> · <a href="#/admin">Administración</a><br><small>Propuesta de portal para el GAD Parroquial Rural de Julio Andrade.</small><br><small class="creditos">Fotografías: Gianna B, Gabriele Romano y Brett Jordan en <a href="https://unsplash.com" rel="noopener">Unsplash</a>.</small></div>
+    <div><b>Atención</b><br>Horario, dirección y teléfono: por confirmar con la administración.</div>
+    <div><b>Datos personales</b><br>La información se publica conforme a la Ley Orgánica de Protección de Datos Personales y con autorización de los familiares.</div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script src="tramites.js"></script>
+</body>
+</html>
